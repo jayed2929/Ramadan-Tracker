@@ -26,7 +26,7 @@ function App() {
           <Toaster />
           <Router />
           <div
-            className="fixed bottom-2 right-3 text-xs text-muted-foreground/60 select-none pointer-events-none z-50"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground/60 select-none pointer-events-none z-50"
             data-testid="text-watermark"
           >
             Made By Jayed
