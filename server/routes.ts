@@ -24,7 +24,7 @@ export async function registerRoutes(
     }
 
     try {
-      const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city as string)}&country=${encodeURIComponent(country as string)}&method=2&date=${encodeURIComponent(date as string)}`;
+      const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city as string)}&country=${encodeURIComponent(country as string)}&method=1&school=1&date=${encodeURIComponent(date as string)}`;
 
       const response = await fetch(url);
 
@@ -41,7 +41,7 @@ export async function registerRoutes(
       const timings = data.data.timings;
 
       res.json({
-        sehri: to12Hour(timings.Imsak),
+        sehri: to12Hour(timings.Fajr),
         iftar: to12Hour(timings.Maghrib),
       });
     } catch (err) {
