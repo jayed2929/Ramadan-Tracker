@@ -49,6 +49,12 @@ export default function FormPage() {
       date,
     });
 
+    fetch("/api/track-user", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name.trim(), district: city }),
+    }).catch(() => {});
+
     setLocation("/dashboard");
   };
 
