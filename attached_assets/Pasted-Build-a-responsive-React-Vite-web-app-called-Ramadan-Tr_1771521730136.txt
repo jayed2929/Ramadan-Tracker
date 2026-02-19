@@ -1,0 +1,74 @@
+Build a responsive React (Vite) web app called “Ramadan Tracker”.
+
+Main Purpose:
+The app will show Sehri (Suhoor) and Iftar times for a user’s district by fetching data directly from an online prayer times API. It will also include a 30-day Ramadan task tracker (Read Quran, Zikr, Tahajjud, Sadaqah).
+
+Ramadan Start Date:
+Ramadan starts from 19/02/2026.
+The date input in the form must automatically default to 2026-02-19.
+The year should automatically be set to 2026.
+
+Tech Stack:
+- React (Vite)
+- Tailwind CSS
+- Fetch or Axios for API calls
+- LocalStorage for saving user data and task progress
+
+Page 1 (Form Page):
+Create a form with:
+- Name (text input)
+- District (text input)
+- Country (optional, default to Bangladesh if empty)
+- Date (default value: 2026-02-19)
+
+Add a Continue button that navigates to Page 2.
+
+Page 2 (Main Dashboard):
+At the top, create a large glass-effect transparent bordered panel that displays:
+- Today’s Sehri time
+- Today’s Iftar time
+
+Fetch these times from the AlAdhan Prayer Times API using:
+https://api.aladhan.com/v1/timingsByCity?city={city}&country={country}&method=2&date={YYYY-MM-DD}
+
+If possible, fetch the monthly calendar for February/March 2026 and cache it in localStorage.
+
+Below the times panel, create a 30-day Ramadan task tracker:
+Each day should include checkboxes for:
+- Read Quran
+- Zikr
+- Tahajjud
+- Sadaqah
+
+Allow users to mark tasks complete.
+Store progress in localStorage so it persists after refresh.
+Show overall progress percentage.
+
+Design Requirements:
+- Entire app uses deep purple to black gradient background.
+- All buttons, borders, and panels must use glassmorphism design:
+  - Semi-transparent background
+  - backdrop-filter blur
+  - Soft glow border
+  - Rounded corners
+- Add Light Mode and Dark Mode toggle.
+  - Dark mode: deep purple + black gradient
+  - Light mode: lighter purple + soft gray gradient
+- App must be mobile responsive.
+- Use smooth animations for transitions.
+
+Extra Behavior:
+- If district is invalid, show a friendly error.
+- Highlight the current day in the 30-day tracker.
+- Clean modern UI.
+- Large readable prayer time text.
+- Accessible font sizes.
+
+Project Structure:
+- FormPage component
+- MainPage component
+- GlassCard reusable component
+- TasksGrid component
+- ThemeContext for light/dark mode
+
+Make the app production-ready, clean, and visually modern.
