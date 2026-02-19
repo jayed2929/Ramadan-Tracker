@@ -20,7 +20,7 @@ export async function registerRoutes(
     try {
       const { error } = await supabase
         .from("users")
-        .insert([{ name, district }]);
+        .insert([{ Name: name, District: district }]);
 
       if (error) {
         console.error("Supabase insert error:", error);
