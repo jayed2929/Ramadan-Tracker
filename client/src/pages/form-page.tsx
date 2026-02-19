@@ -1,0 +1,138 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { GlassCard } from "@/components/glass-card";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { saveUserData } from "@/lib/storage";
+import { BookOpen, ArrowRight } from "lucide-react";
+
+export default function FormPage() {
+  const [, setLocation] = useLocation();
+  const [name, setName] = useState("");
+  const [district, setDistrict] = useState("");
+  const [country, setCountry] = useState("");
+  const [date, setDate] = useState("2026-02-19");
+  const [error, setError] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (!name.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (!district.trim()) {
+      setError("Please enter your district/city.");
+      return;
+    }
+
+    saveUserData({
+      name: name.trim(),
+      district: district.trim(),
+      country: country.trim() || "Bangladesh",
+      date,
+    });
+
+    setLocation("/dashboard");
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 relative bg-gradient-to-br from-purple-100 via-slate-100 to-indigo-50 dark:from-[hsl(271,60%,6%)] dark:via-[hsl(280,50%,10%)] dark:to-[hsl(260,40%,8%)]">
+
+      <div className="absolute top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-md space-y-8">
+        <div className="text-center space-y-3">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/20 dark:bg-primary/30 mb-2">
+            <BookOpen className="w-8 h-8 text-primary dark:text-purple-300" />
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-app-title">
+            Ramadan Tracker
+          </h1>
+          <p className="text-muted-foreground text-base" data-testid="text-app-subtitle">
+            Track your Sehri & Iftar times and daily ibadah
+          </p>
+        </div>
+
+        <GlassCard className="p-6">
+          <form onSubmit={handleSubmit} className="space-y-5" data-testid="form-user-setup">
+            <div className="space-y-2">
+              <Label htmlFor="name" className="text-foreground/90 font-medium">
+                Your Name
+              </Label>
+              <Input
+                id="name"
+                type="text"
+                placeholder="Enter your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                data-testid="input-name"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="district" className="text-foreground/90 font-medium">
+                District / City
+              </Label>
+              <Input
+                id="district"
+                type="text"
+                placeholder="e.g. Dhaka, Chittagong"
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                data-testid="input-district"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="country" className="text-foreground/90 font-medium">
+                Country
+              </Label>
+              <Input
+                id="country"
+                type="text"
+                placeholder="Bangladesh (default)"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                data-testid="input-country"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="date" className="text-foreground/90 font-medium">
+                Ramadan Start Date
+              </Label>
+              <Input
+                id="date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                data-testid="input-date"
+              />
+            </div>
+
+            {error && (
+              <p className="text-sm text-destructive font-medium" data-testid="text-form-error">
+                {error}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full gap-2"
+              data-testid="button-continue"
+            >
+              Continue
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </form>
+        </GlassCard>
+      </div>
+    </div>
+  );
+}
