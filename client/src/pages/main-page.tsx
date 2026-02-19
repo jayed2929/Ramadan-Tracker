@@ -2,11 +2,12 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { GlassCard } from "@/components/glass-card";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { getUserData, clearUserData, getTaskProgress, saveTaskProgress, getCachedTimings, setCachedTimings, type TaskProgress } from "@/lib/storage";
+import { getUserData, getTaskProgress, saveTaskProgress, type TaskProgress } from "@/lib/storage";
+import { getPrayerTimes } from "@/lib/prayer-times";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Sunrise, Sunset, ArrowLeft, MapPin, AlertCircle, BookOpen, Heart, Moon, HandCoins, CalendarDays } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Sunrise, Sunset, ArrowLeft, MapPin, BookOpen, Heart, Moon, HandCoins, CalendarDays } from "lucide-react";
 
 const RAMADAN_START = "2026-02-19";
 
@@ -16,11 +17,6 @@ const TASKS = [
   { key: "tahajjud" as const, label: "Tahajjud", icon: Moon },
   { key: "sadaqah" as const, label: "Sadaqah", icon: HandCoins },
 ];
-
-interface TimingData {
-  sehri: string;
-  iftar: string;
-}
 
 function getRamadanDay(dateStr: string): number {
   const start = new Date(RAMADAN_START);
@@ -43,13 +39,12 @@ function formatDateDisplay(dateStr: string): string {
 export default function MainPage() {
   const [, setLocation] = useLocation();
   const userData = getUserData();
-  const [timing, setTiming] = useState<TimingData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [progress, setProgress] = useState<TaskProgress>({});
 
   const selectedDate = userData?.date || "2026-02-19";
   const ramadanDay = getRamadanDay(selectedDate);
+
+  const timing = userData ? getPrayerTimes(ramadanDay, userData.city) : null;
 
   useEffect(() => {
     if (!userData) {
@@ -64,51 +59,6 @@ export default function MainPage() {
     setProgress(getTaskProgress());
   }, []);
 
-  useEffect(() => {
-    if (!userData) return;
-
-    const fetchTimings = async () => {
-      setLoading(true);
-      setError("");
-
-      const cached = getCachedTimings();
-      if (cached && cached[selectedDate]) {
-        setTiming(cached[selectedDate]);
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const res = await fetch(
-          `/api/timings?city=${encodeURIComponent(userData.district)}&country=${encodeURIComponent(userData.country)}&date=${selectedDate}`
-        );
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({ message: "Failed to fetch prayer times" }));
-          throw new Error(errData.message || "Failed to fetch prayer times");
-        }
-
-        const data = await res.json();
-        const t: TimingData = {
-          sehri: data.sehri,
-          iftar: data.iftar,
-        };
-
-        setTiming(t);
-
-        const existingCache = cached || {};
-        existingCache[selectedDate] = t;
-        setCachedTimings(existingCache);
-      } catch (err: any) {
-        setError(err.message || "Could not load prayer times. Please check your district name.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchTimings();
-  }, [selectedDate]);
-
   if (!userData) return null;
 
   const handleBack = () => {
@@ -117,6 +67,7 @@ export default function MainPage() {
 
   const dayProgress = progress[ramadanDay] || { quran: false, zikr: false, tahajjud: false, sadaqah: false };
   const completedCount = TASKS.filter((t) => dayProgress[t.key]).length;
+  const completionPercent = Math.round((completedCount / TASKS.length) * 100);
 
   const toggleTask = (task: keyof TaskProgress[number]) => {
     const updated = { ...progress };
@@ -155,7 +106,7 @@ export default function MainPage() {
         <div className="flex items-center gap-2 text-muted-foreground" data-testid="text-greeting">
           <MapPin className="w-4 h-4 shrink-0" />
           <span className="text-sm" data-testid="text-location">
-            {userData.district}, {userData.country} &mdash; Assalamu Alaikum, <span className="font-medium text-foreground" data-testid="text-user-name">{userData.name}</span>
+            {userData.city} &mdash; Assalamu Alaikum, <span className="font-medium text-foreground" data-testid="text-user-name">{userData.name}</span>
           </span>
         </div>
 
@@ -172,26 +123,7 @@ export default function MainPage() {
         </GlassCard>
 
         <GlassCard className="p-6 sm:p-8">
-          {loading ? (
-            <div className="grid grid-cols-2 gap-6" data-testid="skeleton-prayer-times">
-              <div className="space-y-3">
-                <Skeleton className="h-4 w-16 bg-white/10" />
-                <Skeleton className="h-10 w-32 bg-white/10" />
-              </div>
-              <div className="space-y-3">
-                <Skeleton className="h-4 w-16 bg-white/10" />
-                <Skeleton className="h-10 w-32 bg-white/10" />
-              </div>
-            </div>
-          ) : error ? (
-            <div className="flex items-start gap-3 text-destructive" data-testid="text-timing-error">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-medium">Could not load prayer times</p>
-                <p className="text-sm text-muted-foreground mt-1">{error}</p>
-              </div>
-            </div>
-          ) : timing ? (
+          {timing ? (
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-1" data-testid="section-sehri">
                 <div className="flex items-center gap-2 text-muted-foreground">
@@ -216,12 +148,19 @@ export default function MainPage() {
         </GlassCard>
 
         <GlassCard className="p-6">
-          <div className="flex items-center justify-between gap-4 mb-5">
+          <div className="flex items-center justify-between gap-4 mb-3">
             <h2 className="text-lg font-semibold text-foreground" data-testid="text-tasks-title">
               Today's Tasks
             </h2>
             <span className="text-sm text-muted-foreground" data-testid="text-tasks-count">
               {completedCount} / {TASKS.length}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 mb-5">
+            <Progress value={completionPercent} className="flex-1" data-testid="progress-bar" />
+            <span className="text-sm font-medium text-primary dark:text-purple-300 whitespace-nowrap" data-testid="text-progress-percent">
+              {completionPercent}%
             </span>
           </div>
 

@@ -1,7 +1,8 @@
+import type { City } from "./prayer-times";
+
 export interface UserData {
   name: string;
-  district: string;
-  country: string;
+  city: City;
   date: string;
 }
 
@@ -16,7 +17,6 @@ export interface TaskProgress {
 
 const USER_KEY = "ramadan-user";
 const TASKS_KEY = "ramadan-tasks";
-const TIMINGS_KEY = "ramadan-timings-cache";
 
 export function saveUserData(data: UserData) {
   localStorage.setItem(USER_KEY, JSON.stringify(data));
@@ -48,27 +48,4 @@ export function getTaskProgress(): TaskProgress {
 
 export function saveTaskProgress(progress: TaskProgress) {
   localStorage.setItem(TASKS_KEY, JSON.stringify(progress));
-}
-
-export function getCachedTimings(): Record<string, { sehri: string; iftar: string }> | null {
-  const raw = localStorage.getItem(TIMINGS_KEY);
-  if (!raw) return null;
-  try {
-    const data = JSON.parse(raw);
-    if (data.expiry && Date.now() > data.expiry) {
-      localStorage.removeItem(TIMINGS_KEY);
-      return null;
-    }
-    return data.timings;
-  } catch {
-    return null;
-  }
-}
-
-export function setCachedTimings(timings: Record<string, { sehri: string; iftar: string }>) {
-  const data = {
-    timings,
-    expiry: Date.now() + 24 * 60 * 60 * 1000,
-  };
-  localStorage.setItem(TIMINGS_KEY, JSON.stringify(data));
 }

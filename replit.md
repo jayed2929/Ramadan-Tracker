@@ -1,34 +1,34 @@
 # Ramadan Tracker
 
 ## Overview
-A responsive React (Vite) web app that shows Sehri (Suhoor) and Iftar times for a user's district by fetching data from the AlAdhan Prayer Times API. Includes a 30-day Ramadan task tracker for Quran, Zikr, Tahajjud, and Sadaqah.
+A responsive React (Vite) web app that shows Sehri and Iftar times for 6 Bangladeshi cities using hardcoded data from an official schedule. Includes a single-day Ramadan task tracker for Quran, Zikr, Tahajjud, and Sadaqah with a progress bar.
 
 ## Architecture
 - **Frontend**: React + Vite + Tailwind CSS + shadcn/ui components
-- **Backend**: Express server with proxy API route for AlAdhan API
-- **Storage**: localStorage for user data, task progress, and prayer times cache
+- **Backend**: Express server (minimal, no API calls needed - prayer times are hardcoded)
+- **Storage**: localStorage for user data and task progress
 - **Theme**: Dark/Light mode with purple gradient backgrounds and glassmorphism design
 
 ## Key Features
-- Form page to collect user name, district, country, and start date
-- Dashboard with Sehri/Iftar times fetched from AlAdhan API
-- 30-day task tracker with checkboxes for Quran, Zikr, Tahajjud, Sadaqah
-- Progress tracking with percentage
-- Current day highlighting
+- Form page to collect user name, city (dropdown: Chattogram, Dhaka, Cox's Bazar, Comilla, Barishal, Rangpur), and date
+- Dashboard with Sehri/Iftar times from hardcoded data (sourced from official Bangladesh schedule)
+- Single-day task tracker with checkboxes for Quran, Zikr, Tahajjud, Sadaqah
+- Progress bar with percentage for task completion
+- Times displayed in 12-hour format (AM/PM)
 - Persistent data via localStorage
 
 ## Project Structure
-- `client/src/pages/form-page.tsx` - Form page for user input
-- `client/src/pages/main-page.tsx` - Main dashboard with prayer times and task grid
+- `client/src/pages/form-page.tsx` - Form page with name input, city dropdown, and date picker
+- `client/src/pages/main-page.tsx` - Dashboard with prayer times and task checkboxes + progress bar
+- `client/src/lib/prayer-times.ts` - Hardcoded prayer times data for 30 days x 6 cities
+- `client/src/lib/storage.ts` - localStorage utilities
 - `client/src/components/glass-card.tsx` - Reusable glassmorphism card component
-- `client/src/components/tasks-grid.tsx` - 30-day task tracker grid
 - `client/src/components/theme-toggle.tsx` - Light/dark mode toggle
 - `client/src/lib/theme-context.tsx` - Theme context provider
-- `client/src/lib/storage.ts` - localStorage utilities
-- `server/routes.ts` - API proxy route for AlAdhan prayer times
+- `server/routes.ts` - Express server routes (API route still exists but not used by frontend)
 
-## API
-- `GET /api/timings?city=X&country=Y&date=YYYY-MM-DD` - Proxies to AlAdhan API and returns sehri/iftar times
+## Supported Cities
+Chattogram, Dhaka, Cox's Bazar, Comilla, Barishal, Rangpur
 
-## Ramadan Start Date
-- Default: 2026-02-19
+## Ramadan 2026 Date Range
+- Feb 19 (Day 1) through Mar 20 (Day 30)

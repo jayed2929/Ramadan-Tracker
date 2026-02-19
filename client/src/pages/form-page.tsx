@@ -5,7 +5,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { saveUserData } from "@/lib/storage";
+import { CITIES, type City } from "@/lib/prayer-times";
 import { BookOpen, ArrowRight } from "lucide-react";
 
 const RAMADAN_START = "2026-02-19";
@@ -21,8 +23,7 @@ function getRamadanDay(dateStr: string): number {
 export default function FormPage() {
   const [, setLocation] = useLocation();
   const [name, setName] = useState("");
-  const [district, setDistrict] = useState("");
-  const [country, setCountry] = useState("");
+  const [city, setCity] = useState<City>("Dhaka");
   const [date, setDate] = useState("2026-02-19");
   const [error, setError] = useState("");
 
@@ -37,10 +38,6 @@ export default function FormPage() {
       setError("Please enter your name.");
       return;
     }
-    if (!district.trim()) {
-      setError("Please enter your district/city.");
-      return;
-    }
     if (!isValidRamadanDay) {
       setError("Please select a date within Ramadan (Feb 19 - Mar 20, 2026).");
       return;
@@ -48,8 +45,7 @@ export default function FormPage() {
 
     saveUserData({
       name: name.trim(),
-      district: district.trim(),
-      country: country.trim() || "Bangladesh",
+      city,
       date,
     });
 
@@ -93,31 +89,21 @@ export default function FormPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="district" className="text-foreground/90 font-medium">
-                District / City
+              <Label htmlFor="city" className="text-foreground/90 font-medium">
+                City
               </Label>
-              <Input
-                id="district"
-                type="text"
-                placeholder="e.g. Dhaka, Chittagong"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                data-testid="input-district"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="country" className="text-foreground/90 font-medium">
-                Country
-              </Label>
-              <Input
-                id="country"
-                type="text"
-                placeholder="Bangladesh (default)"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                data-testid="input-country"
-              />
+              <Select value={city} onValueChange={(val) => setCity(val as City)}>
+                <SelectTrigger data-testid="select-city">
+                  <SelectValue placeholder="Select your city" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CITIES.map((c) => (
+                    <SelectItem key={c} value={c} data-testid={`option-city-${c.toLowerCase().replace(/['\s]/g, "-")}`}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">
