@@ -2,18 +2,35 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { GlassCard } from "@/components/glass-card";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { TasksGrid } from "@/components/tasks-grid";
-import { getUserData, clearUserData, getCachedTimings, setCachedTimings } from "@/lib/storage";
+import { getUserData, clearUserData, getTaskProgress, saveTaskProgress, getCachedTimings, setCachedTimings, type TaskProgress } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Sunrise, Sunset, LogOut, MapPin, AlertCircle } from "lucide-react";
+import { Sunrise, Sunset, ArrowLeft, MapPin, AlertCircle, BookOpen, Heart, Moon, HandCoins, CalendarDays } from "lucide-react";
+
+const RAMADAN_START = "2026-02-19";
+
+const TASKS = [
+  { key: "quran" as const, label: "Read Quran", icon: BookOpen },
+  { key: "zikr" as const, label: "Zikr", icon: Heart },
+  { key: "tahajjud" as const, label: "Tahajjud", icon: Moon },
+  { key: "sadaqah" as const, label: "Sadaqah", icon: HandCoins },
+];
 
 interface TimingData {
   sehri: string;
   iftar: string;
 }
 
-function formatDate(dateStr: string): string {
+function getRamadanDay(dateStr: string): number {
+  const start = new Date(RAMADAN_START);
+  const selected = new Date(dateStr);
+  start.setHours(0, 0, 0, 0);
+  selected.setHours(0, 0, 0, 0);
+  return Math.floor((selected.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+}
+
+function formatDateDisplay(dateStr: string): string {
   const d = new Date(dateStr);
   return d.toLocaleDateString("en-US", {
     weekday: "long",
@@ -23,42 +40,47 @@ function formatDate(dateStr: string): string {
   });
 }
 
-function getTodayDateString(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
 export default function MainPage() {
   const [, setLocation] = useLocation();
   const userData = getUserData();
   const [timing, setTiming] = useState<TimingData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState<TaskProgress>({});
+
+  const selectedDate = userData?.date || "2026-02-19";
+  const ramadanDay = getRamadanDay(selectedDate);
 
   useEffect(() => {
     if (!userData) {
       setLocation("/");
       return;
     }
+    const day = getRamadanDay(userData.date);
+    if (day < 1 || day > 30) {
+      setLocation("/");
+      return;
+    }
+    setProgress(getTaskProgress());
+  }, []);
+
+  useEffect(() => {
+    if (!userData) return;
 
     const fetchTimings = async () => {
       setLoading(true);
       setError("");
 
-      const todayKey = getTodayDateString();
       const cached = getCachedTimings();
-      if (cached && cached[todayKey]) {
-        setTiming(cached[todayKey]);
+      if (cached && cached[selectedDate]) {
+        setTiming(cached[selectedDate]);
         setLoading(false);
         return;
       }
 
       try {
         const res = await fetch(
-          `/api/timings?city=${encodeURIComponent(userData.district)}&country=${encodeURIComponent(userData.country)}&date=${todayKey}`
+          `/api/timings?city=${encodeURIComponent(userData.district)}&country=${encodeURIComponent(userData.country)}&date=${selectedDate}`
         );
 
         if (!res.ok) {
@@ -75,7 +97,7 @@ export default function MainPage() {
         setTiming(t);
 
         const existingCache = cached || {};
-        existingCache[todayKey] = t;
+        existingCache[selectedDate] = t;
         setCachedTimings(existingCache);
       } catch (err: any) {
         setError(err.message || "Could not load prayer times. Please check your district name.");
@@ -85,41 +107,51 @@ export default function MainPage() {
     };
 
     fetchTimings();
-  }, []);
+  }, [selectedDate]);
 
   if (!userData) return null;
 
-  const handleLogout = () => {
-    clearUserData();
+  const handleBack = () => {
     setLocation("/");
+  };
+
+  const dayProgress = progress[ramadanDay] || { quran: false, zikr: false, tahajjud: false, sadaqah: false };
+  const completedCount = TASKS.filter((t) => dayProgress[t.key]).length;
+
+  const toggleTask = (task: keyof TaskProgress[number]) => {
+    const updated = { ...progress };
+    if (!updated[ramadanDay]) {
+      updated[ramadanDay] = { quran: false, zikr: false, tahajjud: false, sadaqah: false };
+    }
+    updated[ramadanDay] = { ...updated[ramadanDay], [task]: !updated[ramadanDay][task] };
+    setProgress(updated);
+    saveTaskProgress(updated);
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-100 via-slate-100 to-indigo-50 dark:from-[hsl(271,60%,6%)] dark:via-[hsl(280,50%,10%)] dark:to-[hsl(260,40%,8%)]">
 
       <header className="sticky top-0 z-50 backdrop-blur-xl bg-white/60 dark:bg-black/40 border-b border-white/20 dark:border-white/10">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 min-w-0">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={handleBack}
+              data-testid="button-back"
+              className="text-foreground/70"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
             <h1 className="text-lg font-bold text-foreground truncate" data-testid="text-dashboard-title">
               Ramadan Tracker
             </h1>
           </div>
-          <div className="flex items-center gap-1">
-            <ThemeToggle />
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={handleLogout}
-              data-testid="button-logout"
-              className="text-foreground/70"
-            >
-              <LogOut className="w-4 h-4" />
-            </Button>
-          </div>
+          <ThemeToggle />
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+      <main className="max-w-xl mx-auto px-4 py-6 space-y-5">
         <div className="flex items-center gap-2 text-muted-foreground" data-testid="text-greeting">
           <MapPin className="w-4 h-4 shrink-0" />
           <span className="text-sm" data-testid="text-location">
@@ -127,11 +159,19 @@ export default function MainPage() {
           </span>
         </div>
 
-        <GlassCard className="p-6 sm:p-8" data-testid="card-prayer-times">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground mb-4 font-medium" data-testid="text-current-date">
-            {formatDate(getTodayDateString())}
+        <GlassCard className="p-6 sm:p-8 text-center">
+          <div className="flex items-center justify-center gap-2 mb-1">
+            <CalendarDays className="w-5 h-5 text-primary dark:text-purple-300" />
+            <span className="text-2xl font-bold text-primary dark:text-purple-300" data-testid="text-ramadan-day">
+              Ramadan Day {ramadanDay}
+            </span>
+          </div>
+          <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium" data-testid="text-selected-date">
+            {formatDateDisplay(selectedDate)}
           </p>
+        </GlassCard>
 
+        <GlassCard className="p-6 sm:p-8">
           {loading ? (
             <div className="grid grid-cols-2 gap-6" data-testid="skeleton-prayer-times">
               <div className="space-y-3">
@@ -175,7 +215,55 @@ export default function MainPage() {
           ) : null}
         </GlassCard>
 
-        <TasksGrid startDate={userData.date} />
+        <GlassCard className="p-6">
+          <div className="flex items-center justify-between gap-4 mb-5">
+            <h2 className="text-lg font-semibold text-foreground" data-testid="text-tasks-title">
+              Today's Tasks
+            </h2>
+            <span className="text-sm text-muted-foreground" data-testid="text-tasks-count">
+              {completedCount} / {TASKS.length}
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {TASKS.map((task) => {
+              const Icon = task.icon;
+              const checked = dayProgress[task.key];
+              return (
+                <label
+                  key={task.key}
+                  className="flex items-center gap-3 cursor-pointer py-1"
+                  data-testid={`label-task-${task.key}`}
+                >
+                  <Checkbox
+                    checked={checked}
+                    onCheckedChange={() => toggleTask(task.key)}
+                    data-testid={`checkbox-${task.key}`}
+                  />
+                  <Icon className={`w-4 h-4 ${checked ? "text-primary dark:text-purple-300" : "text-muted-foreground"}`} />
+                  <span
+                    className={`text-base ${
+                      checked
+                        ? "text-foreground line-through opacity-60"
+                        : "text-foreground/90"
+                    }`}
+                    data-testid={`text-task-${task.key}`}
+                  >
+                    {task.label}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+
+          {completedCount === TASKS.length && (
+            <div className="mt-5 text-center">
+              <p className="text-sm font-medium text-primary dark:text-purple-300" data-testid="text-all-complete">
+                All tasks completed for this day!
+              </p>
+            </div>
+          )}
+        </GlassCard>
       </main>
     </div>
   );

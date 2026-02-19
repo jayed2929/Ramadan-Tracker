@@ -1,6 +1,17 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 
+function to12Hour(time24: string): string {
+  const cleaned = time24.replace(/\s*\(.*\)/, "").trim();
+  const [hourStr, minuteStr] = cleaned.split(":");
+  let hour = parseInt(hourStr, 10);
+  const minute = minuteStr;
+  const ampm = hour >= 12 ? "PM" : "AM";
+  if (hour === 0) hour = 12;
+  else if (hour > 12) hour -= 12;
+  return `${hour}:${minute} ${ampm}`;
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -30,14 +41,8 @@ export async function registerRoutes(
       const timings = data.data.timings;
 
       res.json({
-        sehri: timings.Fajr,
-        iftar: timings.Maghrib,
-        fajr: timings.Fajr,
-        sunrise: timings.Sunrise,
-        dhuhr: timings.Dhuhr,
-        asr: timings.Asr,
-        maghrib: timings.Maghrib,
-        isha: timings.Isha,
+        sehri: to12Hour(timings.Imsak),
+        iftar: to12Hour(timings.Maghrib),
       });
     } catch (err) {
       console.error("Error fetching prayer times:", err);

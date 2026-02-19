@@ -8,6 +8,16 @@ import { Label } from "@/components/ui/label";
 import { saveUserData } from "@/lib/storage";
 import { BookOpen, ArrowRight } from "lucide-react";
 
+const RAMADAN_START = "2026-02-19";
+
+function getRamadanDay(dateStr: string): number {
+  const start = new Date(RAMADAN_START);
+  const selected = new Date(dateStr);
+  start.setHours(0, 0, 0, 0);
+  selected.setHours(0, 0, 0, 0);
+  return Math.floor((selected.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+}
+
 export default function FormPage() {
   const [, setLocation] = useLocation();
   const [name, setName] = useState("");
@@ -15,6 +25,9 @@ export default function FormPage() {
   const [country, setCountry] = useState("");
   const [date, setDate] = useState("2026-02-19");
   const [error, setError] = useState("");
+
+  const ramadanDay = getRamadanDay(date);
+  const isValidRamadanDay = ramadanDay >= 1 && ramadanDay <= 30;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +39,10 @@ export default function FormPage() {
     }
     if (!district.trim()) {
       setError("Please enter your district/city.");
+      return;
+    }
+    if (!isValidRamadanDay) {
+      setError("Please select a date within Ramadan (Feb 19 - Mar 20, 2026).");
       return;
     }
 
@@ -105,15 +122,27 @@ export default function FormPage() {
 
             <div className="space-y-2">
               <Label htmlFor="date" className="text-foreground/90 font-medium">
-                Ramadan Start Date
+                Select Date
               </Label>
               <Input
                 id="date"
                 type="date"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                min="2026-02-19"
+                max="2026-03-20"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val && val >= "2026-02-19" && val <= "2026-03-20") {
+                    setDate(val);
+                  }
+                }}
                 data-testid="input-date"
               />
+              {isValidRamadanDay && (
+                <p className="text-xs text-primary dark:text-purple-300 font-medium" data-testid="text-ramadan-day-preview">
+                  Ramadan Day {ramadanDay}
+                </p>
+              )}
             </div>
 
             {error && (
