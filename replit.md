@@ -5,8 +5,8 @@ A responsive React (Vite) web app that shows Sehri and Iftar times for 6 Banglad
 
 ## Architecture
 - **Frontend**: React + Vite + Tailwind CSS + shadcn/ui components
-- **Backend**: Express server (minimal, no API calls needed - prayer times are hardcoded)
-- **Storage**: localStorage for user data and task progress
+- **Backend**: Express server with Supabase integration for user tracking
+- **Storage**: localStorage for user data and task progress; Supabase for analytics tracking
 - **Theme**: Dark/Light mode with purple gradient backgrounds and glassmorphism design
 
 ## Key Features
@@ -16,6 +16,7 @@ A responsive React (Vite) web app that shows Sehri and Iftar times for 6 Banglad
 - Progress bar with percentage for task completion
 - Times displayed in 12-hour format (AM/PM)
 - Persistent data via localStorage
+- User tracking: logs name and selected city to Supabase 'users' table (columns: id, Name, District)
 
 ## Project Structure
 - `client/src/pages/form-page.tsx` - Form page with name input, city dropdown, and date picker
@@ -25,7 +26,7 @@ A responsive React (Vite) web app that shows Sehri and Iftar times for 6 Banglad
 - `client/src/components/glass-card.tsx` - Reusable glassmorphism card component
 - `client/src/components/theme-toggle.tsx` - Light/dark mode toggle
 - `client/src/lib/theme-context.tsx` - Theme context provider
-- `server/routes.ts` - Express server routes (API route still exists but not used by frontend)
+- `server/routes.ts` - Express server routes (POST /api/track-user saves to Supabase)
 
 ## Supported Cities
 Chattogram, Dhaka, Cox's Bazar, Comilla, Barishal, Rangpur
