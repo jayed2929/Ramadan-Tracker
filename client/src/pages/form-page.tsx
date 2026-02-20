@@ -153,6 +153,16 @@ export default function FormPage() {
             </Button>
           </form>
         </GlassCard>
+
+        <p
+          className="text-center text-sm text-muted-foreground leading-relaxed px-4 mt-6"
+          style={{ fontFamily: "'Hind Siliguri', sans-serif" }}
+          data-testid="text-quran-verse"
+        >
+          "শীঘ্রই তোমার রব তোমাকে এত দিবেন, যে তুমি খুশি হয়ে যাবে।"
+          <br />
+          <span className="text-xs">(সূরা আদ দুহা:৫)</span>
+        </p>
       </div>
     </div>
   );
