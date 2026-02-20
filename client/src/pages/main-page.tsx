@@ -7,7 +7,7 @@ import { getPrayerTimes } from "@/lib/prayer-times";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { Sunrise, Sunset, ArrowLeft, MapPin, BookOpen, Heart, Moon, HandCoins, CalendarDays, Calculator } from "lucide-react";
+import { Sunrise, Sunset, ArrowLeft, MapPin, BookOpen, Heart, Moon, HandCoins, CalendarDays, Calculator, BookHeart, HandHelping } from "lucide-react";
 
 const RAMADAN_START = "2026-02-19";
 
@@ -148,6 +148,33 @@ export default function MainPage() {
           ) : null}
         </GlassCard>
 
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            onClick={() => setLocation("/sehri-dua")}
+            data-testid="button-sehri-dua"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-md px-2 py-3 text-xs sm:text-sm font-medium text-foreground/90 backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 shadow-[0_4px_16px_rgba(139,92,246,0.06)] dark:shadow-[0_4px_16px_rgba(139,92,246,0.12)] hover:shadow-[0_4px_24px_rgba(139,92,246,0.18)] dark:hover:shadow-[0_4px_24px_rgba(139,92,246,0.3)] hover:border-purple-300/40 dark:hover:border-purple-400/30 transition-all duration-200"
+          >
+            <BookHeart className="w-5 h-5 text-primary dark:text-purple-300" />
+            <span>Sehri Niyat</span>
+          </button>
+          <button
+            onClick={() => setLocation("/iftar-dua")}
+            data-testid="button-iftar-dua"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-md px-2 py-3 text-xs sm:text-sm font-medium text-foreground/90 backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 shadow-[0_4px_16px_rgba(139,92,246,0.06)] dark:shadow-[0_4px_16px_rgba(139,92,246,0.12)] hover:shadow-[0_4px_24px_rgba(139,92,246,0.18)] dark:hover:shadow-[0_4px_24px_rgba(139,92,246,0.3)] hover:border-purple-300/40 dark:hover:border-purple-400/30 transition-all duration-200"
+          >
+            <HandHelping className="w-5 h-5 text-primary dark:text-purple-300" />
+            <span>Iftar Dua</span>
+          </button>
+          <button
+            onClick={() => setLocation("/zakat")}
+            data-testid="button-zakat-calculator"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-md px-2 py-3 text-xs sm:text-sm font-medium text-foreground/90 backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 shadow-[0_4px_16px_rgba(139,92,246,0.06)] dark:shadow-[0_4px_16px_rgba(139,92,246,0.12)] hover:shadow-[0_4px_24px_rgba(139,92,246,0.18)] dark:hover:shadow-[0_4px_24px_rgba(139,92,246,0.3)] hover:border-purple-300/40 dark:hover:border-purple-400/30 transition-all duration-200"
+          >
+            <Calculator className="w-5 h-5 text-primary dark:text-purple-300" />
+            <span>Zakat Calculator</span>
+          </button>
+        </div>
+
         <GlassCard className="p-6">
           <div className="flex items-center justify-between gap-4 mb-3">
             <h2 className="text-lg font-semibold text-foreground" data-testid="text-tasks-title">
@@ -206,16 +233,6 @@ export default function MainPage() {
             </div>
           )}
         </GlassCard>
-
-        <Button
-          variant="outline"
-          className="w-full gap-2 backdrop-blur-xl bg-white/10 dark:bg-white/5 border-white/20 dark:border-white/10"
-          onClick={() => setLocation("/zakat")}
-          data-testid="button-zakat-calculator"
-        >
-          <Calculator className="w-4 h-4" />
-          Zakat Calculator
-        </Button>
       </main>
     </div>
   );

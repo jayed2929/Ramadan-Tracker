@@ -18,11 +18,16 @@ A responsive React (Vite) web app that shows Sehri and Iftar times for 6 Banglad
 - Persistent data via localStorage
 - User tracking: logs name and selected city to Supabase 'users' table (columns: id, Name, District)
 - Zakat Calculator: computes 2.5% zakat on net wealth (assets - liabilities) with gold/silver nisab threshold, saves calculations to localStorage per district
+- Sehri Niyat page: displays Arabic niyat text with Bangla meaning (Hind Siliguri font)
+- Iftar Dua page: displays Arabic dua text with Bangla meaning (Hind Siliguri font)
+- Friday detection: shows "Read Sura Kahf" instead of "Read Quran" on Fridays
 
 ## Project Structure
 - `client/src/pages/form-page.tsx` - Form page with name input, city dropdown, and date picker
 - `client/src/pages/main-page.tsx` - Dashboard with prayer times and task checkboxes + progress bar
 - `client/src/pages/zakat-calculator.tsx` - Zakat Calculator with asset/liability inputs, nisab selection, result display, and saved history
+- `client/src/pages/sehri-dua.tsx` - Sehri Niyat page with Arabic text and Bangla meaning
+- `client/src/pages/iftar-dua.tsx` - Iftar Dua page with Arabic text and Bangla meaning
 - `client/src/lib/prayer-times.ts` - Hardcoded prayer times data for 30 days x 6 cities
 - `client/src/lib/storage.ts` - localStorage utilities
 - `client/src/components/glass-card.tsx` - Reusable glassmorphism card component

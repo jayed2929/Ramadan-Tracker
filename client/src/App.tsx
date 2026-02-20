@@ -7,6 +7,8 @@ import { ThemeProvider } from "@/lib/theme-context";
 import FormPage from "@/pages/form-page";
 import MainPage from "@/pages/main-page";
 import ZakatCalculator from "@/pages/zakat-calculator";
+import SehriDua from "@/pages/sehri-dua";
+import IftarDua from "@/pages/iftar-dua";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -15,6 +17,8 @@ function Router() {
       <Route path="/" component={FormPage} />
       <Route path="/dashboard" component={MainPage} />
       <Route path="/zakat" component={ZakatCalculator} />
+      <Route path="/sehri-dua" component={SehriDua} />
+      <Route path="/iftar-dua" component={IftarDua} />
       <Route component={NotFound} />
     </Switch>
   );
