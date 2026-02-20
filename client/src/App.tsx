@@ -27,9 +27,10 @@ function App() {
           <Router />
           <div
             className="fixed bottom-4 right-3 text-xs text-muted-foreground/60 select-none pointer-events-none z-50"
+            style={{ fontFamily: "'Exo 2', sans-serif" }}
             data-testid="text-watermark"
           >
-            Made By Jayed
+            Creation Of JAYED
           </div>
         </TooltipProvider>
       </QueryClientProvider>
