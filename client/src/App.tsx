@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme-context";
 import FormPage from "@/pages/form-page";
 import MainPage from "@/pages/main-page";
+import ZakatCalculator from "@/pages/zakat-calculator";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -13,6 +14,7 @@ function Router() {
     <Switch>
       <Route path="/" component={FormPage} />
       <Route path="/dashboard" component={MainPage} />
+      <Route path="/zakat" component={ZakatCalculator} />
       <Route component={NotFound} />
     </Switch>
   );

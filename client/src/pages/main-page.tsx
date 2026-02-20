@@ -7,7 +7,7 @@ import { getPrayerTimes } from "@/lib/prayer-times";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { Sunrise, Sunset, ArrowLeft, MapPin, BookOpen, Heart, Moon, HandCoins, CalendarDays } from "lucide-react";
+import { Sunrise, Sunset, ArrowLeft, MapPin, BookOpen, Heart, Moon, HandCoins, CalendarDays, Calculator } from "lucide-react";
 
 const RAMADAN_START = "2026-02-19";
 
@@ -203,6 +203,16 @@ export default function MainPage() {
             </div>
           )}
         </GlassCard>
+
+        <Button
+          variant="outline"
+          className="w-full gap-2 backdrop-blur-xl bg-white/10 dark:bg-white/5 border-white/20 dark:border-white/10"
+          onClick={() => setLocation("/zakat")}
+          data-testid="button-zakat-calculator"
+        >
+          <Calculator className="w-4 h-4" />
+          Zakat Calculator
+        </Button>
       </main>
     </div>
   );

@@ -1,0 +1,60 @@
+Add a new feature: "Zakat Calculator" with a navigation button on the Main (Page 2) that opens a dedicated Zakat Calculator Page.
+
+Summary:
+- Add a "Zakat Calculator" button on Page 2 (MainPage) that navigates to a new route/page `ZakatCalculator.jsx`.
+- Build a responsive, accessible Zakat Calculator UI that matches the app's glassmorphism theme (deep purple → black gradient, glass cards, blurred backdrop, rounded corners). Include Light/Dark theme compatibility.
+
+Behavior & UX:
+1. On MainPage (Page 2), place a glass-effect button labeled "Zakat Calculator" near other controls. Clicking it routes to `/zakat`.
+2. Create `ZakatCalculator.jsx` with:
+   - Title: "Zakat Calculator"
+   - Brief description text under the title explaining zakat = 2.5% of eligible wealth if net wealth ≥ nisab.
+   - Input groups (glass cards):
+     • Assets (number inputs): Cash, Bank Savings, Gold (value), Silver (value), Business Inventory, Investments, Money Owed to You (receivables).
+     • Liabilities (number inputs): Short-term debts, Bills due, Other liabilities.
+     • Nisab control: radio/toggle to choose "Gold Nisab" or "Silver Nisab" and an input to manually set current nisab value (currency). Default: allow user to enter the nisab numeric value; show recommended nisab placeholders (gold: 87.48g × price-per-gram OR silver: 612.36g × price-per-gram).
+     • Optional: small "Fetch live gold/silver price" link/button (if implemented, call an external price API — optional).
+   - Calculation area (glass card):
+     • Show Net Wealth = Total Assets − Total Liabilities
+     • If Net Wealth ≥ Nisab → show Zakat Due = Net Wealth × 2.5% (displayed large, highlighted)
+     • If Net Wealth < Nisab → show message: "No Zakat due"
+     • Show a short explanatory note under the result (e.g., "Zakat = 2.5% (1/40) of net eligible wealth.")
+   - Buttons: "Calculate" (primary, glass style) and "Save Calculation" (secondary) that stores the input + result in localStorage (key: `zakat_{district}_{2026}`) for later review.
+   - Show a small history list of saved calculations (date + net wealth + zakat due) loaded from localStorage.
+
+Design & Accessibility:
+- Use the same deep-purple → black gradient background and glass cards as the rest of the app.
+- Large, readable result typography. All inputs labeled and accessible.
+- Mobile-first responsive layout; stack inputs on small screens and use two-column grid on larger screens.
+- Include micro-interactions (fade in result, button hover lift).
+
+Files & Routing:
+- Add file: `src/pages/ZakatCalculator.jsx`
+- Update `src/pages/MainPage.jsx` to add a glass button with `onClick={() => navigate('/zakat')}` (or the routing equivalent used in the project).
+- If using React Router, add route: `<Route path="/zakat" element={<ZakatCalculator />} />`
+- Create `src/components/GlassCard.jsx` if not already available and reuse for the Zakat inputs/results.
+
+Calculation logic (implementation guidance):
+- Sum assets and liabilities as floats (handle empty inputs as zero).
+- `netWealth = totalAssets - totalLiabilities`
+- `zakatDue = netWealth >= nisab ? netWealth * 0.025 : 0`
+- Display zakatDue rounded to 2 decimal places and formatted by selected currency.
+
+Persistence:
+- Save each calculation to localStorage (JSON array) keyed by the user's district + year: `ramadan_zakat_{district}_2026`.
+- Provide buttons to clear history or delete single items.
+
+Acceptance criteria:
+- [ ] MainPage shows a glass "Zakat Calculator" button that navigates to `/zakat`.
+- [ ] `ZakatCalculator.jsx` exists and matches app theme and accessibility requirements.
+- [ ] Inputs for assets, liabilities, nisab selection present and validated.
+- [ ] Calculation correctly computes net wealth and Zakat (2.5%) and enforces nisab check.
+- [ ] Results and saved history persist in localStorage and are visible on the page.
+- [ ] Mobile responsive and works correctly in both Light and Dark themes.
+
+Optional advanced features (for future iteration):
+- Auto-fetch current gold/silver prices to compute nisab automatically.
+- Save Zakat submissions to Supabase for analytics (if user opts in).
+- Export saved calculations as CSV or PDF.
+
+Make this addition production-ready, visually consistent, and easy for users to understand.
