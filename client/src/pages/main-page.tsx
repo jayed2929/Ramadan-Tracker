@@ -126,8 +126,8 @@ export default function MainPage() {
         <GlassCard className="p-6 sm:p-8">
           {timing ? (
             <div className="grid grid-cols-2 gap-6">
-              <div className="space-y-1" data-testid="section-sehri">
-                <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="space-y-1 text-center" data-testid="section-sehri">
+                <div className="flex items-center justify-center gap-2 text-muted-foreground">
                   <Sunrise className="w-5 h-5 text-amber-400" />
                   <span className="text-sm font-medium uppercase tracking-wide">Sehri</span>
                 </div>
@@ -135,8 +135,8 @@ export default function MainPage() {
                   {timing.sehri}
                 </p>
               </div>
-              <div className="space-y-1" data-testid="section-iftar">
-                <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="space-y-1 text-center" data-testid="section-iftar">
+                <div className="flex items-center justify-center gap-2 text-muted-foreground">
                   <Sunset className="w-5 h-5 text-orange-400" />
                   <span className="text-sm font-medium uppercase tracking-wide">Iftar</span>
                 </div>
