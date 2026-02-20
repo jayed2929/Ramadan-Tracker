@@ -43,6 +43,7 @@ export default function MainPage() {
 
   const selectedDate = userData?.date || "2026-02-19";
   const ramadanDay = getRamadanDay(selectedDate);
+  const isFriday = new Date(selectedDate).getDay() === 5;
 
   const timing = userData ? getPrayerTimes(ramadanDay, userData.city) : null;
 
@@ -188,7 +189,9 @@ export default function MainPage() {
                     }`}
                     data-testid={`text-task-${task.key}`}
                   >
-                    {task.label}
+                    {task.key === "quran" && isFriday
+                      ? <>Read <span className="font-bold">Sura Kahf</span></>
+                      : task.label}
                   </span>
                 </label>
               );
