@@ -197,7 +197,7 @@ export default function ZakatCalculator() {
           <div className="flex items-center gap-2 mb-4">
             <CreditCard className="w-5 h-5 text-primary dark:text-purple-300" />
             <h2 className="text-base font-semibold text-foreground" data-testid="text-liabilities-heading">
-              Liabilities
+              Liabilities <span style={{ fontFamily: "'Hind Siliguri', sans-serif" }} className="font-bold">(ঋণ)</span>
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
